@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학점 계산기</title>
+
+  <style>
+    /* 기본 화면 설정 */
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #f3f5f9;
+      color: #182230;
+      font-family: system-ui, -apple-system, "맑은 고딕", sans-serif;
+    }
+
+    main { max-width: 780px; margin: auto; }
+    h1 { margin: 0 0 8px; font-size: 30px; }
+    .description { margin: 0 0 24px; color: #667085; }
+
+    /* 과목 입력 영역 */
+    .panel {
+      padding: 20px;
+      background: white;
+      border: 1px solid #e0e5ed;
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(24, 34, 48, 0.04);
+    }
+
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 10px 5px; text-align: left; }
+    th { font-size: 14px; color: #667085; border-bottom: 1px solid #e5e7eb; }
+    td { border-bottom: 1px solid #edf0f4; }
+    th:nth-child(2) { width: 22%; }
+    th:nth-child(3) { width: 23%; }
+    th:last-child { width: 62px; text-align: center; }
+
+    input, select, button {
+      font: inherit;
+      min-height: 44px;
+      border-radius: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d0d5dd;
+      background: white;
+      color: inherit;
+    }
+
+    button { cursor: pointer; border: 0; font-weight: 600; }
+    :focus-visible { outline: 3px solid #84adff; outline-offset: 2px; }
+
+    .delete {
+      width: 100%;
+      background: #fff1f2;
+      color: #b42318;
+    }
+
+    #addCourse {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: #2859d9;
+      color: white;
+    }
+
+    #warning { color: #b42318; margin-bottom: 0; font-size: 14px; }
+
+    /* 계산 결과 영역 */
+    .result {
+      margin-top: 18px;
+      padding: 28px 20px;
+      background: #172b56;
+      color: white;
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .result h2 { font-size: 16px; font-weight: 500; margin: 0; }
+    .score { margin: 4px 0 16px; font-size: 20px; color: #cbd5e1; }
+    #gpa { font-size: 64px; font-weight: 750; color: white; font-variant-numeric: tabular-nums; }
+    .credits { padding-top: 16px; border-top: 1px solid #ffffff33; }
+    #totalCredits { font-size: 24px; }
+    .note { font-size: 13px; color: #667085; line-height: 1.6; }
+
+    /* 작은 휴대폰 화면에서도 한 줄에 한 과목 표시 */
+    @media (max-width: 480px) {
+      body { padding: 24px 10px; }
+      .panel { padding: 10px; }
+      th, td { padding: 8px 3px; }
+      th:last-child { width: 49px; }
+      input, select { padding: 5px; font-size: 16px; }
+      .delete { font-size: 13px; }
+      #gpa { font-size: 56px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>학점 계산기</h1>
+    <p class="description">이번 학기 평점을 4.5 만점 기준으로 계산하세요.</p>
+
+    <section class="panel" aria-label="과목 입력">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">과목명</th>
+            <th scope="col">학점</th>
+            <th scope="col">성적</th>
+            <th scope="col">삭제</th>
+          </tr>
+        </thead>
+        <tbody id="courseList"></tbody>
+      </table>
+
+      <button type="button" id="addCourse">+ 과목 추가</button>
+      <p id="warning" role="status" hidden></p>
+    </section>
+
+    <section class="result" aria-label="계산 결과" aria-live="polite">
+      <h2>이번 학기 평점</h2>
+      <p class="score"><span id="gpa">0.00</span> / 4.50</p>
+      <div class="credits">
+        총 이수 학점 <strong id="totalCredits">0</strong> 학점
+      </div>
+    </section>
+
+    <p class="note">
+      ※ P는 평점에서 제외하고 이수 학점에는 포함합니다.
+      F는 평점에 포함하지만 이수 학점에는 포함하지 않습니다.
+      성적을 선택하지 않은 과목은 계산에서 제외합니다.
+    </p>
+  </main>
+
+  <script>
+    // 4.5 만점 기준 성적별 평점
+    const gradeMap = {
+      "A+": 4.5, "A0": 4.0,
+      "B+": 3.5, "B0": 3.0,
+      "C+": 2.5, "C0": 2.0,
+      "D+": 1.5, "D0": 1.0,
+      "F": 0.0
+    };
+
+    const courseList = document.getElementById("courseList");
+    const warning = document.getElementById("warning");
+
+    // 과목 입력 행 추가
+    function addCourse() {
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>
+          <input type="text" class="name"
+                 placeholder="과목명" aria-label="과목명">
+        </td>
+        <td>
+          <input type="number" class="credit"
+                 min="0.5" max="6" step="0.5" value="3"
+                 inputmode="decimal" aria-label="학점">
+        </td>
+        <td>
+          <select class="grade" aria-label="성적">
+            <option value="">선택</option>
+            ${[...Object.keys(gradeMap), "P"].map(
+              grade => `<option value="${grade}">${grade}</option>`
+            ).join("")}
+          </select>
+        </td>
+        <td>
+          <button type="button" class="delete"
+                  aria-label="과목 삭제">삭제</button>
+        </td>
+      `;
+
+      // 학점 또는 성적이 변경되면 자동으로 계산
+      row.querySelector(".credit").addEventListener("input", calculate);
+      row.querySelector(".grade").addEventListener("change", calculate);
+
+      // 해당 과목만 삭제하고 결과 갱신
+      row.querySelector(".delete").addEventListener("click", () => {
+        row.remove();
+        calculate();
+      });
+
+      courseList.appendChild(row);
+      calculate();
+    }
+
+    // 학점 가중평균과 실제 이수 학점을 계산
+    function calculate() {
+      let gradePoints = 0;
+      let gradedCredits = 0;
+      let earnedCredits = 0;
+      let invalid = false;
+
+      courseList.querySelectorAll("tr").forEach(row => {
+        const input = row.querySelector(".credit");
+        const credit = input.valueAsNumber;
+        const grade = row.querySelector(".grade").value;
+
+        // 성적 미선택 과목은 계산하지 않음
+        if (!grade) return;
+
+        // 허용 범위를 벗어난 학점은 제외하고 안내
+        if (!Number.isFinite(credit) || !input.validity.valid) {
+          invalid = true;
+          return;
+        }
+
+        // F를 제외한 모든 유효한 성적의 학점을 합산
+        if (grade !== "F") earnedCredits += credit;
+
+        // P는 평점의 분자와 분모 모두에서 제외
+        if (grade !== "P") {
+          gradePoints += credit * gradeMap[grade];
+          gradedCredits += credit;
+        }
+      });
+
+      // 계산 대상이 없으면 0.00으로 표시
+      const gpa = gradedCredits > 0 ? gradePoints / gradedCredits : 0;
+
+      document.getElementById("gpa").textContent = gpa.toFixed(2);
+      document.getElementById("totalCredits").textContent = earnedCredits;
+
+      warning.hidden = !invalid;
+      warning.textContent = invalid
+        ? "학점은 0.5~6 사이에서 0.5 단위로 입력하세요. 잘못된 행은 계산에서 제외됩니다."
+        : "";
+    }
+
+    // 과목 추가 버튼 연결
+    document.getElementById("addCourse").addEventListener("click", () => {
+      addCourse();
+      courseList.lastElementChild.querySelector(".name").focus();
+    });
+
+    // 처음 열었을 때 기본 입력 행 세 개 생성
+    for (let i = 0; i < 3; i++) {
+      addCourse();
+    }
+  </script>
+</body>
+</html>
