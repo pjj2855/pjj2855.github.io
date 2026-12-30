@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="박경진의 포트폴리오입니다.">
+  <title>박경진 | 포트폴리오</title>
+  <style>
+    /* 공통 색상과 기본 스타일 */
+    :root {
+      --bg: #fffdf5;
+      --ink: #24352e;
+      --muted: #57685f;
+      --green: #227353;
+      --mint: #dff3e5;
+      --yellow: #ffe082;
+      --line: #e2e6db;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                   "Malgun Gothic", sans-serif;
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 5px;
+    }
+    .container { width: min(1040px, calc(100% - 48px)); margin: 0 auto; }
+    section { scroll-margin-top: 24px; }
+
+    /* 상단 메뉴 */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; padding: 25px 0;
+    }
+    .logo { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.06em; }
+    .logo span { color: var(--green); }
+    .nav-links { display: flex; gap: 24px; font-size: .9rem; font-weight: 600; }
+    .nav-links a:hover { color: var(--green); }
+
+    /* 메인 소개 영역 */
+    .hero {
+      position: relative; overflow: hidden;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 28px; padding: clamp(30px, 6vw, 68px);
+      min-height: 360px; background: var(--mint); border-radius: 32px;
+    }
+    .hero-copy { position: relative; z-index: 1; }
+    .school { margin: 0 0 14px; font-size: .95rem; color: var(--green); font-weight: 700; }
+    h1 { font-size: clamp(3rem, 8vw, 5.5rem); line-height: 1.12; letter-spacing: -0.09em; margin: 0; }
+    .tagline { margin: 15px 0 0; font-size: clamp(1.35rem, 3.4vw, 2rem); font-weight: 700; letter-spacing: -.045em; }
+
+    /* 이미지 파일 없이 CSS로 만든 미소 모양 */
+    .smile {
+      position: relative; flex: 0 0 auto;
+      width: clamp(100px, 23vw, 208px); aspect-ratio: 1;
+      background: var(--yellow); border: 3px solid var(--ink);
+      border-radius: 50%; transform: rotate(12deg);
+      box-shadow: 9px 9px 0 var(--ink);
+    }
+    .smile::before {
+      content: ""; position: absolute; width: 9%; height: 13%;
+      border-radius: 50%; background: var(--ink); left: 30%; top: 31%;
+      box-shadow: clamp(30px, 7vw, 63px) 0 var(--ink);
+    }
+    .smile::after {
+      content: ""; position: absolute; left: 26%; top: 48%;
+      width: 48%; height: 28%; border: solid var(--ink);
+      border-width: 0 4px 4px; border-radius: 0 0 100px 100px;
+    }
+
+    /* 경험 및 활동 영역 */
+    .section { padding-top: 62px; }
+    h2 { font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.055em; margin: 0 0 20px; }
+    .experience-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .experience-list li {
+      display: flex; align-items: center; gap: 17px;
+      background: #fff; border: 1px solid var(--line);
+      border-radius: 18px; padding: 19px 23px; font-weight: 600;
+    }
+    .experience-icon {
+      display: grid; place-items: center; flex: 0 0 46px;
+      height: 46px; background: var(--mint); border-radius: 13px; font-size: 1.35rem;
+    }
+    .experience-list li:nth-child(2) .experience-icon { background: #e1eafa; }
+    .experience-list li:nth-child(3) .experience-icon { background: #fff0be; }
+
+    /* 클릭할 수 있는 프로젝트 카드 */
+    .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .project-card {
+      display: flex; flex-direction: column; align-items: flex-start;
+      min-height: 230px; padding: 26px; border: 1px solid var(--line);
+      border-radius: 24px; background: #fff;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .project-card:hover { transform: translateY(-4px); box-shadow: 0 9px 20px #24352e13; border-color: var(--green); }
+    .project-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; font-size: 1.5rem; background: var(--yellow); }
+    .project-card:nth-child(2) .project-icon { background: var(--mint); }
+    .project-card h3 { font-size: 1.35rem; letter-spacing: -.04em; margin: 16px 0 4px; }
+    .project-card p { margin: 0 0 22px; color: var(--muted); font-size: .95rem; }
+    .project-link { margin-top: auto; color: var(--green); font-weight: 700; font-size: .9rem; }
+
+    /* 연락처 및 하단 영역 */
+    .contact {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 25px 28px; background: #f4f0e5; border-radius: 22px;
+    }
+    .contact p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .github-button { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; padding: 11px 20px; border-radius: 100px; font-weight: 700; white-space: nowrap; }
+    .github-button:hover { background: var(--green); }
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 32px 0; color: var(--muted); font-size: .85rem; }
+    .top-button { padding: 6px 0; background: none; border: 0; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+    /* 휴대폰 화면에 맞게 배치 조정 */
+    @media (max-width: 600px) {
+      .container { width: calc(100% - 32px); }
+      .nav { flex-wrap: wrap; padding: 19px 0; }
+      .nav-links { gap: 14px; font-size: .82rem; }
+      .hero { min-height: auto; align-items: flex-start; flex-direction: column; gap: 26px; padding: 30px 24px; border-radius: 24px; }
+      .smile { align-self: flex-end; width: 112px; margin: 0 8px 8px 0; }
+      .smile::before { box-shadow: 33px 0 var(--ink); }
+      .section { padding-top: 42px; }
+      .experience-list li { padding: 15px; gap: 12px; font-size: .92rem; }
+      .project-grid { grid-template-columns: 1fr; gap: 12px; }
+      .project-card { min-height: 210px; padding: 22px; }
+      .contact { align-items: flex-start; flex-direction: column; padding: 20px; }
+    }
+
+    /* 움직임을 줄이도록 설정한 사용자 배려 */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .project-card { transition: none; }
+      .project-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="container">
+
+    <!-- 상단 메뉴 -->
+    <nav class="nav" aria-label="주 메뉴">
+      <a class="logo" href="#top">박경진<span>.</span></a>
+      <div class="nav-links">
+        <a href="#experience">경험과 활동</a>
+        <a href="#projects">프로젝트</a>
+        <a href="#contact">연락처</a>
+      </div>
+    </nav>
+
+    <main>
+
+      <!-- 이름과 한 줄 소개 -->
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="school">국립창원대학교 지능로봇융합공학과</p>
+          <h1>박경진</h1>
+          <p class="tagline">즐겁게 살아갈 사람</p>
+        </div>
+        <div class="smile" aria-hidden="true"></div>
+      </header>
+
+      <!-- 경험과 활동 -->
+      <section class="section" id="experience">
+        <h2>경험과 활동</h2>
+        <ul class="experience-list">
+          <li><span class="experience-icon" aria-hidden="true">🔬</span>인공지능영상처리 실험실 학부연구생 활동 및 이상 탐지 연구</li>
+          <li><span class="experience-icon" aria-hidden="true">🤖</span>ROS 기반 자율주행 및 로봇 제어 프로젝트 수행</li>
+          <li><span class="experience-icon" aria-hidden="true">🌎</span>미국 대학 및 연구기관 방문을 통한 해외 기술 탐방</li>
+        </ul>
+      </section>
+
+      <!-- 프로젝트 카드 (카드 전체를 클릭하면 이동) -->
+      <section class="section" id="projects">
+        <h2>프로젝트</h2>
+        <div class="project-grid">
+
+          <a class="project-card" href="gpa_calculator.html">
+            <span class="project-icon" aria-hidden="true">🧮</span>
+            <h3>학점 계산기</h3>
+            <p>학점을 간편하게 계산하는 도구</p>
+            <span class="project-link">사용해 보기 →</span>
+          </a>
+
+          <!-- 주소가 정해지면 아래 href의 #을 실제 주소로 변경 -->
+          <a class="project-card" href="#" target="_blank" rel="noopener noreferrer">
+            <span class="project-icon" aria-hidden="true">📅</span>
+            <h3>팀플 공강 찾기</h3>
+            <p>팀원들의 공통 공강 시간을 찾는 도구</p>
+            <span class="project-link">준비 중 ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 연락처 -->
+      <section class="section" id="contact">
+        <h2>연락처</h2>
+        <div class="contact">
+          <p>github.com/pjj2855</p>
+          <a class="github-button" href="https://github.com/pjj2855" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 저작권 표시 및 맨 위로 이동 버튼 -->
+    <footer>
+      <span>© <span id="year">2026</span> 박경진</span>
+      <button class="top-button" id="topButton" type="button">맨 위로 ↑</button>
+    </footer>
+  </div>
+
+  <script>
+    // 현재 연도를 자동으로 표시
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 버튼을 누르면 화면 맨 위로 이동
+    document.getElementById('topButton').addEventListener('click', function () {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  </script>
+</body>
+</html>
